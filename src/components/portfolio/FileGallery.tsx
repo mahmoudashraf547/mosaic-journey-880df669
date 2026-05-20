@@ -51,6 +51,7 @@ function PreviewModal({ file, onClose }: { file: PortfolioFile; onClose: () => v
 
 export function FileGallery({ sectionKey }: { sectionKey: string }) {
   const { files, upload, remove } = useFiles(sectionKey);
+  const { isAdmin } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
