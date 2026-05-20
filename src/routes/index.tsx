@@ -78,7 +78,7 @@ function TopNav({ active, setActive, tabs, removeCustomTab }: {
                 >
                   <Icon className="w-4 h-4" />
                   <span className="hidden md:inline">{t.label}</span>
-                  {!t.builtin && (
+                  {!t.builtin && isAdmin && (
                     <span
                       role="button"
                       onClick={(e) => { e.stopPropagation(); if (confirm("حذف هذا التبويب؟")) removeCustomTab(t.id); }}
@@ -90,6 +90,7 @@ function TopNav({ active, setActive, tabs, removeCustomTab }: {
             })}
           </div>
         </div>
+        <LoginButton />
       </div>
     </nav>
   );
