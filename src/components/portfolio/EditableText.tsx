@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pencil, Check, X } from "lucide-react";
 import { useContent } from "@/lib/portfolio-store";
+import { useAuth } from "@/lib/auth";
 
 type Props = {
   k: string;
