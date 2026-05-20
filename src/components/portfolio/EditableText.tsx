@@ -14,6 +14,7 @@ type Props = {
 
 export function EditableText({ k, defaultValue, as = "p", multiline, className = "", placeholder }: Props) {
   const { get, set } = useContent();
+  const { isAdmin } = useAuth();
   const value = get(k, defaultValue);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
