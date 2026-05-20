@@ -3,6 +3,7 @@ import { ChevronDown, Trash2, Plus } from "lucide-react";
 import { EditableText } from "./EditableText";
 import { FileGallery } from "./FileGallery";
 import { useContent, useList } from "@/lib/portfolio-store";
+import { useAuth } from "@/lib/auth";
 
 type Props = {
   sectionKey: string;
@@ -24,6 +25,7 @@ export function Section({
   showFiles = true,
 }: Props) {
   const { get } = useContent();
+  const { isAdmin } = useAuth();
   const hidden = get(`${sectionKey}::hidden`) === "1";
   const [open, setOpen] = useState(defaultOpen);
   const { set } = useContent();
@@ -51,14 +53,14 @@ export function Section({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {onDelete && (
+          {isAdmin && onDelete && (
             <span
               onClick={(e) => { e.stopPropagation(); if (confirm("حذف هذا القسم؟")) onDelete(); }}
               className="p-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600"
               role="button"
             ><Trash2 className="w-4 h-4" /></span>
           )}
-          {!onDelete && (
+          {isAdmin && !onDelete && (
             <span
               onClick={(e) => { e.stopPropagation(); if (confirm("إخفاء هذا القسم؟ يمكنك الإظهار لاحقًا من لوحة الإعدادات.")) set(`${sectionKey}::hidden`, "1"); }}
               className="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 text-xs"
@@ -95,6 +97,7 @@ export function DynamicSubList({
   defaultItems?: { id: string; label: string }[];
 }) {
   const { items, add, remove } = useList(listKey, defaultItems);
+  const { isAdmin } = useAuth();
   const [draft, setDraft] = useState("");
   return (
     <div className="space-y-3">
@@ -106,18 +109,20 @@ export function DynamicSubList({
           onDelete={() => remove(it.id)}
         />
       ))}
-      <div className="flex gap-2">
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder={addLabel}
-          className="flex-1 rounded-xl border border-violet-300/70 bg-white/70 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-400"
-        />
-        <button
-          onClick={() => { if (draft.trim()) { add(draft.trim()); setDraft(""); } }}
-          className="px-4 py-2 rounded-xl gradient-brand text-white shadow-md hover:shadow-lg transition flex items-center gap-1.5 font-medium"
-        ><Plus className="w-4 h-4" /> إضافة</button>
-      </div>
+      {isAdmin && (
+        <div className="flex gap-2">
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder={addLabel}
+            className="flex-1 rounded-xl border border-violet-300/70 bg-white/70 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-400"
+          />
+          <button
+            onClick={() => { if (draft.trim()) { add(draft.trim()); setDraft(""); } }}
+            className="px-4 py-2 rounded-xl gradient-brand text-white shadow-md hover:shadow-lg transition flex items-center gap-1.5 font-medium"
+          ><Plus className="w-4 h-4" /> إضافة</button>
+        </div>
+      )}
     </div>
   );
 }

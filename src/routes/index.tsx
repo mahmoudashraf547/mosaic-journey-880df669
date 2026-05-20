@@ -9,6 +9,8 @@ import { Section, DynamicSubList } from "@/components/portfolio/Section";
 import { FileGallery } from "@/components/portfolio/FileGallery";
 import { ContactBlock } from "@/components/portfolio/ContactBlock";
 import { useContent, useList } from "@/lib/portfolio-store";
+import { useAuth } from "@/lib/auth";
+import { LoginButton } from "@/components/portfolio/LoginButton";
 
 export const Route = createFileRoute("/")({ component: Index });
 
@@ -26,8 +28,9 @@ const BUILTIN_TABS: TabDef[] = [
 
 function HiddenSectionsPanel() {
   const { content, remove } = useContent();
+  const { isAdmin } = useAuth();
   const hidden = Object.keys(content).filter((k) => k.endsWith("::hidden") && content[k] === "1");
-  if (hidden.length === 0) return null;
+  if (!isAdmin || hidden.length === 0) return null;
   return (
     <div className="glass rounded-2xl p-4 mb-6">
       <p className="text-sm font-semibold text-violet-800 mb-2 flex items-center gap-2">
@@ -49,6 +52,7 @@ function HiddenSectionsPanel() {
 function TopNav({ active, setActive, tabs, removeCustomTab }: {
   active: string; setActive: (id: string) => void; tabs: TabDef[]; removeCustomTab: (id: string) => void;
 }) {
+  const { isAdmin } = useAuth();
   return (
     <nav className="sticky top-0 z-50 glass-strong border-b border-white/40">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center gap-3">
@@ -74,7 +78,7 @@ function TopNav({ active, setActive, tabs, removeCustomTab }: {
                 >
                   <Icon className="w-4 h-4" />
                   <span className="hidden md:inline">{t.label}</span>
-                  {!t.builtin && (
+                  {!t.builtin && isAdmin && (
                     <span
                       role="button"
                       onClick={(e) => { e.stopPropagation(); if (confirm("حذف هذا التبويب؟")) removeCustomTab(t.id); }}
@@ -86,6 +90,7 @@ function TopNav({ active, setActive, tabs, removeCustomTab }: {
             })}
           </div>
         </div>
+        <LoginButton />
       </div>
     </nav>
   );
@@ -343,6 +348,8 @@ function Index() {
   const { items: customTabs, add: addTab, remove: removeTab } = useList("nav::custom-tabs", []);
   const [showAdd, setShowAdd] = useState(false);
   const [newTabLabel, setNewTabLabel] = useState("");
+  const { isAdmin } = useAuth();
+
 
   const tabs: TabDef[] = [
     ...BUILTIN_TABS,
@@ -366,29 +373,32 @@ function Index() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <HiddenSectionsPanel />
 
-        <div className="mb-6 flex justify-end">
-          {!showAdd ? (
-            <button
-              onClick={() => setShowAdd(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass text-violet-700 hover:bg-white/80 text-sm font-medium"
-            ><Plus className="w-4 h-4" /> إضافة تبويب جديد</button>
-          ) : (
-            <div className="flex gap-2 glass rounded-xl p-1.5">
-              <input
-                autoFocus
-                value={newTabLabel}
-                onChange={(e) => setNewTabLabel(e.target.value)}
-                placeholder="اسم التبويب..."
-                className="px-3 py-1.5 rounded-lg bg-white/80 text-sm focus:outline-none"
-              />
+        {isAdmin && (
+          <div className="mb-6 flex justify-end">
+            {!showAdd ? (
               <button
-                onClick={() => { if (newTabLabel.trim()) { addTab(newTabLabel.trim()); setNewTabLabel(""); setShowAdd(false); } }}
-                className="px-3 py-1.5 rounded-lg gradient-brand text-white text-sm"
-              >إضافة</button>
-              <button onClick={() => setShowAdd(false)} className="px-3 py-1.5 rounded-lg text-violet-600 text-sm">إلغاء</button>
-            </div>
-          )}
-        </div>
+                onClick={() => setShowAdd(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass text-violet-700 hover:bg-white/80 text-sm font-medium"
+              ><Plus className="w-4 h-4" /> إضافة تبويب جديد</button>
+            ) : (
+              <div className="flex gap-2 glass rounded-xl p-1.5">
+                <input
+                  autoFocus
+                  value={newTabLabel}
+                  onChange={(e) => setNewTabLabel(e.target.value)}
+                  placeholder="اسم التبويب..."
+                  className="px-3 py-1.5 rounded-lg bg-white/80 text-sm focus:outline-none"
+                />
+                <button
+                  onClick={() => { if (newTabLabel.trim()) { addTab(newTabLabel.trim()); setNewTabLabel(""); setShowAdd(false); } }}
+                  className="px-3 py-1.5 rounded-lg gradient-brand text-white text-sm"
+                >إضافة</button>
+                <button onClick={() => setShowAdd(false)} className="px-3 py-1.5 rounded-lg text-violet-600 text-sm">إلغاء</button>
+              </div>
+            )}
+          </div>
+        )}
+
 
         <div key={active} className="animate-fade-up">
           {active === "home" && <HomePage goNext={() => setActive("academic")} />}

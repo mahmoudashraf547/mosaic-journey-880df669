@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Upload, FileText, Image as ImageIcon, Film, FileType2, Download, Trash2, Eye, X } from "lucide-react";
 import { useFiles, type PortfolioFile } from "@/lib/portfolio-files";
+import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 
 function iconFor(mime: string | null) {
@@ -50,6 +51,7 @@ function PreviewModal({ file, onClose }: { file: PortfolioFile; onClose: () => v
 
 export function FileGallery({ sectionKey }: { sectionKey: string }) {
   const { files, upload, remove } = useFiles(sectionKey);
+  const { isAdmin } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -76,30 +78,32 @@ export function FileGallery({ sectionKey }: { sectionKey: string }) {
 
   return (
     <div className="space-y-4">
-      <div
-        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFiles(e.dataTransfer.files); }}
-        className={`relative rounded-2xl border-2 border-dashed transition-all p-6 text-center cursor-pointer
-          ${dragOver ? "border-violet-500 bg-violet-100/60" : "border-violet-300/70 bg-white/40 hover:bg-white/70"}`}
-        onClick={() => inputRef.current?.click()}
-      >
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          className="hidden"
-          accept="image/*,video/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
-          onChange={(e) => handleFiles(e.target.files)}
-        />
-        <div className="flex flex-col items-center gap-2 text-violet-700">
-          <div className="p-3 rounded-full gradient-brand text-white shadow-lg">
-            <Upload className="w-6 h-6" />
+      {isAdmin && (
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFiles(e.dataTransfer.files); }}
+          className={`relative rounded-2xl border-2 border-dashed transition-all p-6 text-center cursor-pointer
+            ${dragOver ? "border-violet-500 bg-violet-100/60" : "border-violet-300/70 bg-white/40 hover:bg-white/70"}`}
+          onClick={() => inputRef.current?.click()}
+        >
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            className="hidden"
+            accept="image/*,video/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
+            onChange={(e) => handleFiles(e.target.files)}
+          />
+          <div className="flex flex-col items-center gap-2 text-violet-700">
+            <div className="p-3 rounded-full gradient-brand text-white shadow-lg">
+              <Upload className="w-6 h-6" />
+            </div>
+            <p className="font-semibold">{busy ? "جاري الرفع..." : "اسحب وأفلت الملفات هنا أو انقر للاختيار"}</p>
+            <p className="text-xs text-violet-600/80">PDF · صور · فيديو · Word · PowerPoint</p>
           </div>
-          <p className="font-semibold">{busy ? "جاري الرفع..." : "اسحب وأفلت الملفات هنا أو انقر للاختيار"}</p>
-          <p className="text-xs text-violet-600/80">PDF · صور · فيديو · Word · PowerPoint</p>
         </div>
-      </div>
+      )}
 
       {files.length === 0 ? (
         <div className="text-center text-sm text-muted-foreground py-6 italic">
@@ -132,10 +136,12 @@ export function FileGallery({ sectionKey }: { sectionKey: string }) {
                       download
                       className="text-xs px-2 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-700 flex items-center gap-1"
                     ><Download className="w-3.5 h-3.5" /></a>
-                    <button
-                      onClick={() => { if (confirm("حذف الملف؟")) remove(f); }}
-                      className="text-xs px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700"
-                    ><Trash2 className="w-3.5 h-3.5" /></button>
+                    {isAdmin && (
+                      <button
+                        onClick={() => { if (confirm("حذف الملف؟")) remove(f); }}
+                        className="text-xs px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700"
+                      ><Trash2 className="w-3.5 h-3.5" /></button>
+                    )}
                   </div>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pencil, Check, X } from "lucide-react";
 import { useContent } from "@/lib/portfolio-store";
+import { useAuth } from "@/lib/auth";
 
 type Props = {
   k: string;
@@ -13,6 +14,7 @@ type Props = {
 
 export function EditableText({ k, defaultValue, as = "p", multiline, className = "", placeholder }: Props) {
   const { get, set } = useContent();
+  const { isAdmin } = useAuth();
   const value = get(k, defaultValue);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -21,7 +23,7 @@ export function EditableText({ k, defaultValue, as = "p", multiline, className =
   useEffect(() => setDraft(value), [value, editing]);
   useEffect(() => { if (editing) ref.current?.focus(); }, [editing]);
 
-  if (editing) {
+  if (editing && isAdmin) {
     const Common = (
       <div className="flex items-start gap-1.5 w-full">
         {multiline ? (
@@ -60,11 +62,13 @@ export function EditableText({ k, defaultValue, as = "p", multiline, className =
   return (
     <div className={`group relative inline-flex items-start gap-2 max-w-full ${multiline ? "w-full" : ""}`}>
       <Tag className={`${className} whitespace-pre-wrap break-words`}>{value || placeholder || "..."}</Tag>
-      <button
-        onClick={() => setEditing(true)}
-        className="opacity-0 group-hover:opacity-100 transition shrink-0 mt-1 p-1.5 rounded-md bg-white/80 hover:bg-violet-100 border border-violet-200 text-violet-600 shadow-sm"
-        aria-label="تعديل"
-      ><Pencil className="w-3.5 h-3.5" /></button>
+      {isAdmin && (
+        <button
+          onClick={() => setEditing(true)}
+          className="opacity-0 group-hover:opacity-100 transition shrink-0 mt-1 p-1.5 rounded-md bg-white/80 hover:bg-violet-100 border border-violet-200 text-violet-600 shadow-sm"
+          aria-label="تعديل"
+        ><Pencil className="w-3.5 h-3.5" /></button>
+      )}
     </div>
   );
 }
