@@ -23,7 +23,7 @@ export function EditableText({ k, defaultValue, as = "p", multiline, className =
   useEffect(() => setDraft(value), [value, editing]);
   useEffect(() => { if (editing) ref.current?.focus(); }, [editing]);
 
-  if (editing) {
+  if (editing && isAdmin) {
     const Common = (
       <div className="flex items-start gap-1.5 w-full">
         {multiline ? (
