@@ -348,6 +348,8 @@ function Index() {
   const { items: customTabs, add: addTab, remove: removeTab } = useList("nav::custom-tabs", []);
   const [showAdd, setShowAdd] = useState(false);
   const [newTabLabel, setNewTabLabel] = useState("");
+  const { isAdmin } = useAuth();
+
 
   const tabs: TabDef[] = [
     ...BUILTIN_TABS,
