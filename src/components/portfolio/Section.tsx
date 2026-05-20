@@ -53,14 +53,14 @@ export function Section({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {onDelete && (
+          {isAdmin && onDelete && (
             <span
               onClick={(e) => { e.stopPropagation(); if (confirm("حذف هذا القسم؟")) onDelete(); }}
               className="p-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600"
               role="button"
             ><Trash2 className="w-4 h-4" /></span>
           )}
-          {!onDelete && (
+          {isAdmin && !onDelete && (
             <span
               onClick={(e) => { e.stopPropagation(); if (confirm("إخفاء هذا القسم؟ يمكنك الإظهار لاحقًا من لوحة الإعدادات.")) set(`${sectionKey}::hidden`, "1"); }}
               className="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 text-xs"
