@@ -25,6 +25,7 @@ export function Section({
   showFiles = true,
 }: Props) {
   const { get } = useContent();
+  const { isAdmin } = useAuth();
   const hidden = get(`${sectionKey}::hidden`) === "1";
   const [open, setOpen] = useState(defaultOpen);
   const { set } = useContent();
