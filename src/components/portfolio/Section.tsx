@@ -3,6 +3,7 @@ import { ChevronDown, Trash2, Plus } from "lucide-react";
 import { EditableText } from "./EditableText";
 import { FileGallery } from "./FileGallery";
 import { useContent, useList } from "@/lib/portfolio-store";
+import { useAuth } from "@/lib/auth";
 
 type Props = {
   sectionKey: string;
