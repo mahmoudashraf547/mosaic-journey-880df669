@@ -373,29 +373,32 @@ function Index() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <HiddenSectionsPanel />
 
-        <div className="mb-6 flex justify-end">
-          {!showAdd ? (
-            <button
-              onClick={() => setShowAdd(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass text-violet-700 hover:bg-white/80 text-sm font-medium"
-            ><Plus className="w-4 h-4" /> إضافة تبويب جديد</button>
-          ) : (
-            <div className="flex gap-2 glass rounded-xl p-1.5">
-              <input
-                autoFocus
-                value={newTabLabel}
-                onChange={(e) => setNewTabLabel(e.target.value)}
-                placeholder="اسم التبويب..."
-                className="px-3 py-1.5 rounded-lg bg-white/80 text-sm focus:outline-none"
-              />
+        {isAdmin && (
+          <div className="mb-6 flex justify-end">
+            {!showAdd ? (
               <button
-                onClick={() => { if (newTabLabel.trim()) { addTab(newTabLabel.trim()); setNewTabLabel(""); setShowAdd(false); } }}
-                className="px-3 py-1.5 rounded-lg gradient-brand text-white text-sm"
-              >إضافة</button>
-              <button onClick={() => setShowAdd(false)} className="px-3 py-1.5 rounded-lg text-violet-600 text-sm">إلغاء</button>
-            </div>
-          )}
-        </div>
+                onClick={() => setShowAdd(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass text-violet-700 hover:bg-white/80 text-sm font-medium"
+              ><Plus className="w-4 h-4" /> إضافة تبويب جديد</button>
+            ) : (
+              <div className="flex gap-2 glass rounded-xl p-1.5">
+                <input
+                  autoFocus
+                  value={newTabLabel}
+                  onChange={(e) => setNewTabLabel(e.target.value)}
+                  placeholder="اسم التبويب..."
+                  className="px-3 py-1.5 rounded-lg bg-white/80 text-sm focus:outline-none"
+                />
+                <button
+                  onClick={() => { if (newTabLabel.trim()) { addTab(newTabLabel.trim()); setNewTabLabel(""); setShowAdd(false); } }}
+                  className="px-3 py-1.5 rounded-lg gradient-brand text-white text-sm"
+                >إضافة</button>
+                <button onClick={() => setShowAdd(false)} className="px-3 py-1.5 rounded-lg text-violet-600 text-sm">إلغاء</button>
+              </div>
+            )}
+          </div>
+        )}
+
 
         <div key={active} className="animate-fade-up">
           {active === "home" && <HomePage goNext={() => setActive("academic")} />}
