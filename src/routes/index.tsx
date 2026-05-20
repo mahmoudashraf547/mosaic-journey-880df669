@@ -9,6 +9,8 @@ import { Section, DynamicSubList } from "@/components/portfolio/Section";
 import { FileGallery } from "@/components/portfolio/FileGallery";
 import { ContactBlock } from "@/components/portfolio/ContactBlock";
 import { useContent, useList } from "@/lib/portfolio-store";
+import { useAuth } from "@/lib/auth";
+import { LoginButton } from "@/components/portfolio/LoginButton";
 
 export const Route = createFileRoute("/")({ component: Index });
 
