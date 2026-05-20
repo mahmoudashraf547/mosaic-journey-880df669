@@ -52,6 +52,7 @@ function HiddenSectionsPanel() {
 function TopNav({ active, setActive, tabs, removeCustomTab }: {
   active: string; setActive: (id: string) => void; tabs: TabDef[]; removeCustomTab: (id: string) => void;
 }) {
+  const { isAdmin } = useAuth();
   return (
     <nav className="sticky top-0 z-50 glass-strong border-b border-white/40">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center gap-3">
