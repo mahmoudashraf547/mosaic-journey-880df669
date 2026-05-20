@@ -62,11 +62,13 @@ export function EditableText({ k, defaultValue, as = "p", multiline, className =
   return (
     <div className={`group relative inline-flex items-start gap-2 max-w-full ${multiline ? "w-full" : ""}`}>
       <Tag className={`${className} whitespace-pre-wrap break-words`}>{value || placeholder || "..."}</Tag>
-      <button
-        onClick={() => setEditing(true)}
-        className="opacity-0 group-hover:opacity-100 transition shrink-0 mt-1 p-1.5 rounded-md bg-white/80 hover:bg-violet-100 border border-violet-200 text-violet-600 shadow-sm"
-        aria-label="تعديل"
-      ><Pencil className="w-3.5 h-3.5" /></button>
+      {isAdmin && (
+        <button
+          onClick={() => setEditing(true)}
+          className="opacity-0 group-hover:opacity-100 transition shrink-0 mt-1 p-1.5 rounded-md bg-white/80 hover:bg-violet-100 border border-violet-200 text-violet-600 shadow-sm"
+          aria-label="تعديل"
+        ><Pencil className="w-3.5 h-3.5" /></button>
+      )}
     </div>
   );
 }
