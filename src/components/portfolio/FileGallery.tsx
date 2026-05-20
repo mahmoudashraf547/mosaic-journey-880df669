@@ -78,30 +78,32 @@ export function FileGallery({ sectionKey }: { sectionKey: string }) {
 
   return (
     <div className="space-y-4">
-      <div
-        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFiles(e.dataTransfer.files); }}
-        className={`relative rounded-2xl border-2 border-dashed transition-all p-6 text-center cursor-pointer
-          ${dragOver ? "border-violet-500 bg-violet-100/60" : "border-violet-300/70 bg-white/40 hover:bg-white/70"}`}
-        onClick={() => inputRef.current?.click()}
-      >
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          className="hidden"
-          accept="image/*,video/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
-          onChange={(e) => handleFiles(e.target.files)}
-        />
-        <div className="flex flex-col items-center gap-2 text-violet-700">
-          <div className="p-3 rounded-full gradient-brand text-white shadow-lg">
-            <Upload className="w-6 h-6" />
+      {isAdmin && (
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFiles(e.dataTransfer.files); }}
+          className={`relative rounded-2xl border-2 border-dashed transition-all p-6 text-center cursor-pointer
+            ${dragOver ? "border-violet-500 bg-violet-100/60" : "border-violet-300/70 bg-white/40 hover:bg-white/70"}`}
+          onClick={() => inputRef.current?.click()}
+        >
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            className="hidden"
+            accept="image/*,video/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
+            onChange={(e) => handleFiles(e.target.files)}
+          />
+          <div className="flex flex-col items-center gap-2 text-violet-700">
+            <div className="p-3 rounded-full gradient-brand text-white shadow-lg">
+              <Upload className="w-6 h-6" />
+            </div>
+            <p className="font-semibold">{busy ? "جاري الرفع..." : "اسحب وأفلت الملفات هنا أو انقر للاختيار"}</p>
+            <p className="text-xs text-violet-600/80">PDF · صور · فيديو · Word · PowerPoint</p>
           </div>
-          <p className="font-semibold">{busy ? "جاري الرفع..." : "اسحب وأفلت الملفات هنا أو انقر للاختيار"}</p>
-          <p className="text-xs text-violet-600/80">PDF · صور · فيديو · Word · PowerPoint</p>
         </div>
-      </div>
+      )}
 
       {files.length === 0 ? (
         <div className="text-center text-sm text-muted-foreground py-6 italic">
