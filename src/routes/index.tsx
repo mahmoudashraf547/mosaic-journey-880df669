@@ -28,8 +28,9 @@ const BUILTIN_TABS: TabDef[] = [
 
 function HiddenSectionsPanel() {
   const { content, remove } = useContent();
+  const { isAdmin } = useAuth();
   const hidden = Object.keys(content).filter((k) => k.endsWith("::hidden") && content[k] === "1");
-  if (hidden.length === 0) return null;
+  if (!isAdmin || hidden.length === 0) return null;
   return (
     <div className="glass rounded-2xl p-4 mb-6">
       <p className="text-sm font-semibold text-violet-800 mb-2 flex items-center gap-2">
