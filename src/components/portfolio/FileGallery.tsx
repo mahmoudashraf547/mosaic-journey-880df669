@@ -136,10 +136,12 @@ export function FileGallery({ sectionKey }: { sectionKey: string }) {
                       download
                       className="text-xs px-2 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-700 flex items-center gap-1"
                     ><Download className="w-3.5 h-3.5" /></a>
-                    <button
-                      onClick={() => { if (confirm("حذف الملف؟")) remove(f); }}
-                      className="text-xs px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700"
-                    ><Trash2 className="w-3.5 h-3.5" /></button>
+                    {isAdmin && (
+                      <button
+                        onClick={() => { if (confirm("حذف الملف؟")) remove(f); }}
+                        className="text-xs px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700"
+                      ><Trash2 className="w-3.5 h-3.5" /></button>
+                    )}
                   </div>
                 </div>
               </div>
