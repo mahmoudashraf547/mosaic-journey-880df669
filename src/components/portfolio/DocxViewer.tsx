@@ -6,6 +6,7 @@ const cache = new Map<string, Promise<string>>();
 async function fetchDocxHtml(url: string): Promise<string> {
   if (cache.has(url)) return cache.get(url)!;
   const p = (async () => {
+    // @ts-ignore - no types for browser bundle
     const mammoth = await import("mammoth/mammoth.browser");
     const res = await fetch(url);
     if (!res.ok) throw new Error("تعذّر تنزيل ملف Word");
