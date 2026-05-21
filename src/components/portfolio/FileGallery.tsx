@@ -77,10 +77,11 @@ export function FileGallery({ sectionKey }: { sectionKey: string }) {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {files.map((f) => {
-            const isImage = f.mime?.startsWith("image/");
+            const isImage = !!f.mime?.startsWith("image/");
             const isPdf = f.mime === "application/pdf";
+            const isDocx = f.mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || /\.docx$/i.test(f.name);
             return (
-              <PdfCard key={f.id} file={f} isImage={!!isImage} isPdf={isPdf} isAdmin={isAdmin} onPreview={() => setPreview(f)} onDelete={() => { if (confirm("حذف الملف؟")) remove(f); }} iconFor={iconFor} />
+              <PdfCard key={f.id} file={f} isImage={isImage} isPdf={isPdf} isDocx={isDocx} isAdmin={isAdmin} onPreview={() => setPreview(f)} onDelete={() => { if (confirm("حذف الملف؟")) remove(f); }} iconFor={iconFor} />
             );
           })}
         </div>
