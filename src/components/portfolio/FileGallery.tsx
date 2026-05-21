@@ -92,8 +92,8 @@ export function FileGallery({ sectionKey }: { sectionKey: string }) {
   );
 }
 
-function PdfCard({ file, isImage, isPdf, isAdmin, onPreview, onDelete, iconFor }: {
-  file: PortfolioFile; isImage: boolean; isPdf: boolean; isAdmin: boolean;
+function PdfCard({ file, isImage, isPdf, isDocx, isAdmin, onPreview, onDelete, iconFor }: {
+  file: PortfolioFile; isImage: boolean; isPdf: boolean; isDocx: boolean; isAdmin: boolean;
   onPreview: () => void; onDelete: () => void; iconFor: (m: string | null) => any;
 }) {
   const [pages, setPages] = useState<number | null>(null);
@@ -107,6 +107,8 @@ function PdfCard({ file, isImage, isPdf, isAdmin, onPreview, onDelete, iconFor }
           <img src={file.url} alt={file.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
         ) : isPdf ? (
           <PdfThumb url={file.url} onPages={setPages} />
+        ) : isDocx ? (
+          <DocxThumb url={file.url} />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-violet-500 scale-150">{iconFor(file.mime)}</div>
         )}
