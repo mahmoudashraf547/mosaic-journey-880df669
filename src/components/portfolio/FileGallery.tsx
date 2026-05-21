@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
-import { Upload, FileText, Image as ImageIcon, Film, FileType2, Download, Trash2, Eye, X } from "lucide-react";
+import { Upload, FileText, Image as ImageIcon, Film, FileType2, Download, Trash2, Eye, X, Loader2 } from "lucide-react";
 import { useFiles, type PortfolioFile } from "@/lib/portfolio-files";
 import { useAuth } from "@/lib/auth";
+import { PdfThumb } from "./PdfThumb";
 import { toast } from "sonner";
 
 function iconFor(mime: string | null) {
