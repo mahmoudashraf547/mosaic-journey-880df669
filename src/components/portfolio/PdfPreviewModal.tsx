@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Download, ArrowRight, Loader2 } from "lucide-react";
+import { X, Download, ArrowRight } from "lucide-react";
+import { PdfViewer } from "./PdfViewer";
+import { DocxViewer } from "./DocxViewer";
 
 export type PreviewFile = {
   url: string;
