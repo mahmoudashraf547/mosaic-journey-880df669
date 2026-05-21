@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Download, ArrowRight, Loader2 } from "lucide-react";
+import { X, Download, ArrowRight } from "lucide-react";
+import { PdfViewer } from "./PdfViewer";
+import { DocxViewer } from "./DocxViewer";
 
 export type PreviewFile = {
   url: string;
@@ -76,6 +78,8 @@ export function PdfPreviewModal({ file, onClose }: { file: PreviewFile | null; o
   const isImage = file.mime?.startsWith("image/");
   const isVideo = file.mime?.startsWith("video/");
   const isPdf = file.mime === "application/pdf";
+  const isDocx = file.mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    || /\.docx$/i.test(file.name);
 
   const node = (
     <div
@@ -133,23 +137,16 @@ export function PdfPreviewModal({ file, onClose }: { file: PreviewFile | null; o
             <video src={file.url} controls className="w-full max-h-[75vh] bg-black" />
           )}
           {isPdf && (
-            <>
-              {loading && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/90 z-10">
-                  <Loader2 className="w-8 h-8 animate-spin text-violet-600" />
-                  <p className="text-sm text-violet-700">جاري تحميل ملف PDF...</p>
-                </div>
-              )}
-              <iframe
-                key={file.url}
-                src={`${file.url}#toolbar=1&view=FitH`}
-                title={file.name}
-                className="w-full h-[70vh] sm:h-[75vh] border-0 block"
-                onLoad={() => setLoading(false)}
-              />
-            </>
+            <div className="h-[75vh] sm:h-[78vh] flex flex-col">
+              <PdfViewer url={file.url} fileName={file.name} />
+            </div>
           )}
-          {!isImage && !isVideo && !isPdf && (
+          {isDocx && (
+            <div className="h-[75vh] sm:h-[78vh] flex flex-col">
+              <DocxViewer url={file.url} />
+            </div>
+          )}
+          {!isImage && !isVideo && !isPdf && !isDocx && (
             <div className="p-10 text-center text-muted-foreground">
               <p className="mb-4">لا يمكن معاينة هذا النوع من الملفات مباشرةً.</p>
               <a

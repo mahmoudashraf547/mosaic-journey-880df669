@@ -3,6 +3,7 @@ import { Upload, FileText, Image as ImageIcon, Film, FileType2, Download, Trash2
 import { useFiles, type PortfolioFile } from "@/lib/portfolio-files";
 import { useAuth } from "@/lib/auth";
 import { PdfThumb } from "./PdfThumb";
+import { DocxThumb } from "./DocxThumb";
 import { PdfPreviewModal } from "./PdfPreviewModal";
 import { toast } from "sonner";
 
@@ -77,10 +78,11 @@ export function FileGallery({ sectionKey }: { sectionKey: string }) {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {files.map((f) => {
-            const isImage = f.mime?.startsWith("image/");
+            const isImage = !!f.mime?.startsWith("image/");
             const isPdf = f.mime === "application/pdf";
+            const isDocx = f.mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || /\.docx$/i.test(f.name);
             return (
-              <PdfCard key={f.id} file={f} isImage={!!isImage} isPdf={isPdf} isAdmin={isAdmin} onPreview={() => setPreview(f)} onDelete={() => { if (confirm("حذف الملف؟")) remove(f); }} iconFor={iconFor} />
+              <PdfCard key={f.id} file={f} isImage={isImage} isPdf={isPdf} isDocx={isDocx} isAdmin={isAdmin} onPreview={() => setPreview(f)} onDelete={() => { if (confirm("حذف الملف؟")) remove(f); }} iconFor={iconFor} />
             );
           })}
         </div>
@@ -91,8 +93,8 @@ export function FileGallery({ sectionKey }: { sectionKey: string }) {
   );
 }
 
-function PdfCard({ file, isImage, isPdf, isAdmin, onPreview, onDelete, iconFor }: {
-  file: PortfolioFile; isImage: boolean; isPdf: boolean; isAdmin: boolean;
+function PdfCard({ file, isImage, isPdf, isDocx, isAdmin, onPreview, onDelete, iconFor }: {
+  file: PortfolioFile; isImage: boolean; isPdf: boolean; isDocx: boolean; isAdmin: boolean;
   onPreview: () => void; onDelete: () => void; iconFor: (m: string | null) => any;
 }) {
   const [pages, setPages] = useState<number | null>(null);
@@ -106,6 +108,8 @@ function PdfCard({ file, isImage, isPdf, isAdmin, onPreview, onDelete, iconFor }
           <img src={file.url} alt={file.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
         ) : isPdf ? (
           <PdfThumb url={file.url} onPages={setPages} />
+        ) : isDocx ? (
+          <DocxThumb url={file.url} />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-violet-500 scale-150">{iconFor(file.mime)}</div>
         )}
