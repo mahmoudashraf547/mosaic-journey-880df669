@@ -86,7 +86,7 @@ export function FileGallery({ sectionKey }: { sectionKey: string }) {
         </div>
       )}
 
-      {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}
+      <PdfPreviewModal file={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }
