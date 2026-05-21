@@ -3,6 +3,7 @@ import { Upload, FileText, Image as ImageIcon, Film, FileType2, Download, Trash2
 import { useFiles, type PortfolioFile } from "@/lib/portfolio-files";
 import { useAuth } from "@/lib/auth";
 import { PdfThumb } from "./PdfThumb";
+import { DocxThumb } from "./DocxThumb";
 import { PdfPreviewModal } from "./PdfPreviewModal";
 import { toast } from "sonner";
 
