@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import { Upload, FileText, Image as ImageIcon, Film, FileType2, Download, Trash2, Eye, X, Loader2 } from "lucide-react";
+import { Upload, FileText, Image as ImageIcon, Film, FileType2, Download, Trash2, Eye } from "lucide-react";
 import { useFiles, type PortfolioFile } from "@/lib/portfolio-files";
 import { useAuth } from "@/lib/auth";
 import { PdfThumb } from "./PdfThumb";
+import { PdfPreviewModal } from "./PdfPreviewModal";
 import { toast } from "sonner";
 
 function iconFor(mime: string | null) {
@@ -11,65 +12,6 @@ function iconFor(mime: string | null) {
   if (mime.startsWith("video/")) return <Film className="w-6 h-6" />;
   if (mime === "application/pdf") return <FileType2 className="w-6 h-6" />;
   return <FileText className="w-6 h-6" />;
-}
-
-function PreviewModal({ file, onClose }: { file: PortfolioFile; onClose: () => void }) {
-  const isImage = file.mime?.startsWith("image/");
-  const isVideo = file.mime?.startsWith("video/");
-  const isPdf = file.mime === "application/pdf";
-  const [pdfLoading, setPdfLoading] = useState(isPdf);
-  return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-violet-950/70 backdrop-blur-md p-4 animate-fade-up"
-      onClick={onClose}
-    >
-      <div
-        className="relative bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between p-4 border-b bg-gradient-to-l from-violet-50 to-indigo-50">
-          <h3 className="font-semibold text-violet-900 truncate">{file.name}</h3>
-          <div className="flex items-center gap-2">
-            <a href={file.url} target="_blank" rel="noreferrer" download
-              className="p-2 rounded-lg hover:bg-violet-100 text-violet-700" title="تنزيل">
-              <Download className="w-5 h-5" />
-            </a>
-            <button onClick={onClose} className="p-2 rounded-lg hover:bg-violet-100 text-violet-700">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-        <div className="flex-1 overflow-auto bg-slate-50 relative">
-          {isImage && <img src={file.url} alt={file.name} className="w-full h-auto" />}
-          {isVideo && <video src={file.url} controls className="w-full max-h-[75vh]" />}
-          {isPdf && (
-            <>
-              {pdfLoading && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/80 z-10">
-                  <Loader2 className="w-8 h-8 animate-spin text-violet-600" />
-                  <p className="text-sm text-violet-700">جاري تحميل ملف PDF...</p>
-                </div>
-              )}
-              <iframe
-                src={`${file.url}#toolbar=1&view=FitH`}
-                title={file.name}
-                className="w-full h-[80vh]"
-                onLoad={() => setPdfLoading(false)}
-              />
-            </>
-          )}
-          {!isImage && !isVideo && !isPdf && (
-            <div className="p-10 text-center text-muted-foreground">
-              <p className="mb-4">لا يمكن معاينة هذا النوع من الملفات مباشرةً.</p>
-              <a href={file.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 text-white">
-                <Download className="w-4 h-4" /> تنزيل الملف
-              </a>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
 }
 
 export function FileGallery({ sectionKey }: { sectionKey: string }) {
