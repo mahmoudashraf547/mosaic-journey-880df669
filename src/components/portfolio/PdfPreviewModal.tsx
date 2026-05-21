@@ -78,6 +78,8 @@ export function PdfPreviewModal({ file, onClose }: { file: PreviewFile | null; o
   const isImage = file.mime?.startsWith("image/");
   const isVideo = file.mime?.startsWith("video/");
   const isPdf = file.mime === "application/pdf";
+  const isDocx = file.mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    || /\.docx$/i.test(file.name);
 
   const node = (
     <div
