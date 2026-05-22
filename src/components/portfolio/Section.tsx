@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { ChevronDown, Trash2, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { EditableText } from "./EditableText";
 import { FileGallery } from "./FileGallery";
 import { useContent, useList } from "@/lib/portfolio-store";
 import { useAuth } from "@/lib/auth";
+import { AdminControls } from "./AdminControls";
+import type { BlockType, Block } from "@/lib/page-builder-store";
 
 type Props = {
   sectionKey: string;
@@ -13,6 +15,16 @@ type Props = {
   defaultOpen?: boolean;
   onDelete?: () => void;
   showFiles?: boolean;
+  // New dynamic block props
+  block?: Block;
+  onDuplicate?: () => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  onAddBlock?: (type: BlockType) => void;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  isFirstBlock?: boolean;
+  isLastBlock?: boolean;
 };
 
 export function Section({
@@ -23,16 +35,33 @@ export function Section({
   defaultOpen = false,
   onDelete,
   showFiles = true,
+  block,
+  onDuplicate,
+  onMoveUp,
+  onMoveDown,
+  onAddBlock,
+  canMoveUp = true,
+  canMoveDown = true,
 }: Props) {
-  const { get } = useContent();
+  const { get, set } = useContent();
   const { isAdmin } = useAuth();
   const hidden = get(`${sectionKey}::hidden`) === "1";
   const [open, setOpen] = useState(defaultOpen);
-  const { set } = useContent();
 
   if (hidden) return null;
 
-  return (
+  const handleDelete = () => {
+    if (onDelete) {
+      onDelete();
+    } else {
+      // Use hide functionality as fallback
+      if (confirm("إخفاء هذا القسم؟ يمكنك الإظهار لاحقًا من لوحة الإعدادات.")) {
+        set(`${sectionKey}::hidden`, "1");
+      }
+    }
+  };
+
+  const sectionContent = (
     <div className="glass rounded-3xl overflow-hidden hover-lift animate-fade-up">
       <button
         onClick={() => setOpen((o) => !o)}
@@ -43,7 +72,7 @@ export function Section({
           <div className="flex-1 min-w-0 text-right" onClick={(e) => e.stopPropagation()}>
             <EditableText
               k={`${sectionKey}::title`}
-              defaultValue={defaultTitle}
+              defaultValue={block?.config.title ?? defaultTitle}
               as="h3"
               className="text-lg sm:text-xl font-bold text-violet-900"
             />
@@ -52,24 +81,9 @@ export function Section({
             )}
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {isAdmin && onDelete && (
-            <span
-              onClick={(e) => { e.stopPropagation(); if (confirm("حذف هذا القسم؟")) onDelete(); }}
-              className="p-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600"
-              role="button"
-            ><Trash2 className="w-4 h-4" /></span>
-          )}
-          {isAdmin && !onDelete && (
-            <span
-              onClick={(e) => { e.stopPropagation(); if (confirm("إخفاء هذا القسم؟ يمكنك الإظهار لاحقًا من لوحة الإعدادات.")) set(`${sectionKey}::hidden`, "1"); }}
-              className="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 text-xs"
-              role="button"
-              title="حذف"
-            ><Trash2 className="w-4 h-4" /></span>
-          )}
-          <ChevronDown className={`w-5 h-5 text-violet-600 transition-transform ${open ? "rotate-180" : ""}`} />
-        </div>
+        <ChevronDown
+          className={`w-5 h-5 text-violet-600 transition-transform shrink-0 ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (
@@ -80,6 +94,27 @@ export function Section({
       )}
     </div>
   );
+
+  // If block system is enabled (has dynamic props), wrap with admin controls
+  if (isAdmin && onDuplicate && onMoveUp && onMoveDown) {
+    return (
+      <AdminControls
+        blockId={block?.id ?? sectionKey}
+        onDuplicate={onDuplicate}
+        onDelete={handleDelete}
+        onMoveUp={onMoveUp}
+        onMoveDown={onMoveDown}
+        onAddBlock={onAddBlock}
+        canMoveUp={canMoveUp}
+        canMoveDown={canMoveDown}
+        showAddOptions={!!onAddBlock}
+      >
+        {sectionContent}
+      </AdminControls>
+    );
+  }
+
+  return sectionContent;
 }
 
 // A list of nested sections (e.g. lessons, custom sub-items)
@@ -99,14 +134,18 @@ export function DynamicSubList({
   const { items, add, remove } = useList(listKey, defaultItems);
   const { isAdmin } = useAuth();
   const [draft, setDraft] = useState("");
+
   return (
     <div className="space-y-3">
-      {items.map((it) => (
-        <Section
+      {items.map((it, index) => (
+        <DynamicSubListItem
           key={it.id}
-          sectionKey={`${itemPrefix}::${it.id}`}
-          defaultTitle={itemDefaultTitle(it.label)}
+          item={it}
+          itemPrefix={itemPrefix}
+          itemDefaultTitle={itemDefaultTitle}
           onDelete={() => remove(it.id)}
+          index={index}
+          total={items.length}
         />
       ))}
       {isAdmin && (
@@ -118,11 +157,68 @@ export function DynamicSubList({
             className="flex-1 rounded-xl border border-violet-300/70 bg-white/70 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-400"
           />
           <button
-            onClick={() => { if (draft.trim()) { add(draft.trim()); setDraft(""); } }}
+            onClick={() => {
+              if (draft.trim()) {
+                add(draft.trim());
+                setDraft("");
+              }
+            }}
             className="px-4 py-2 rounded-xl gradient-brand text-white shadow-md hover:shadow-lg transition flex items-center gap-1.5 font-medium"
-          ><Plus className="w-4 h-4" /> إضافة</button>
+          >
+            <Plus className="w-4 h-4" /> إضافة
+          </button>
         </div>
       )}
     </div>
   );
+}
+
+function DynamicSubListItem({
+  item,
+  itemPrefix,
+  itemDefaultTitle,
+  onDelete,
+  index,
+  total,
+}: {
+  item: { id: string; label: string };
+  itemPrefix: string;
+  itemDefaultTitle: (label: string) => string;
+  onDelete: () => void;
+  index: number;
+  total: number;
+}) {
+  const { isAdmin } = useAuth();
+
+  const sectionContent = (
+    <Section
+      sectionKey={`${itemPrefix}::${item.id}`}
+      defaultTitle={itemDefaultTitle(item.label)}
+      onDelete={onDelete}
+    />
+  );
+
+  // For sub-list items, we provide simplified admin controls
+  if (isAdmin) {
+    return (
+      <AdminControls
+        blockId={item.id}
+        onDuplicate={() => {
+          // Could implement duplicate for sub-items
+        }}
+        onDelete={onDelete}
+        onMoveUp={() => {
+          // Could implement reordering for sub-items
+        }}
+        onMoveDown={() => {}}
+        canMoveUp={index > 0}
+        canMoveDown={index < total - 1}
+        showAddOptions={false}
+      >
+        {sectionContent}
+      </AdminControls>
+    );
+  }
+
+  return sectionContent;
 }
