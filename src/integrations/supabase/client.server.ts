@@ -5,21 +5,26 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-function createSupabaseAdminClient() {
-  const SUPABASE_URL = process.env.SUPABASE_URL;
-  const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Add declarations for Cloudflare environment variables
+declare const SUPABASE_URL: string | undefined;
+declare const SUPABASE_SERVICE_ROLE_KEY: string | undefined;
 
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+function createSupabaseAdminClient() {
+  // Accommodate Cloudflare environment variables, which are not in `process.env`
+  const supabaseUrl = process.env.SUPABASE_URL ?? (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '');
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? (typeof SUPABASE_SERVICE_ROLE_KEY !== 'undefined' ? SUPABASE_SERVICE_ROLE_KEY : '');
+
+  if (!supabaseUrl || !supabaseServiceKey) {
     const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_SERVICE_ROLE_KEY ? ['SUPABASE_SERVICE_ROLE_KEY'] : []),
+      ...(!supabaseUrl ? ['SUPABASE_URL'] : []),
+      ...(!supabaseServiceKey ? ['SUPABASE_SERVICE_ROLE_KEY'] : []),
     ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
+    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Make sure they are set in your environment settings.`;
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }
 
-  return createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  return createClient<Database>(supabaseUrl, supabaseServiceKey, {
     auth: {
       storage: undefined,
       persistSession: false,

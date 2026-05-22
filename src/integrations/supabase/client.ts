@@ -2,23 +2,37 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
+// Add declarations for Cloudflare environment variables
+declare const SUPABASE_URL: string | undefined;
+declare const SUPABASE_PUBLISHABLE_KEY: string | undefined;
+
 function createSupabaseClient() {
   // Use import.meta.env for client-side (Vite build-time replacement)
-  // Fall back to process.env for SSR (server-side rendering)
-  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+  const viteSupabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const viteSupabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  // Fall back to process.env for SSR or other Node.js environments
+  const envSupabaseUrl = typeof process !== 'undefined' ? process.env.SUPABASE_URL : undefined;
+  const envSupabaseKey = typeof process !== 'undefined' ? process.env.SUPABASE_PUBLISHABLE_KEY : undefined;
+
+  // Fall back to global scope for Cloudflare Workers
+  const cloudflareSupabaseUrl = typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : undefined;
+  const cloudflareSupabaseKey = typeof SUPABASE_PUBLISHABLE_KEY !== 'undefined' ? SUPABASE_PUBLISHABLE_KEY : undefined;
+
+  const supabaseUrl = viteSupabaseUrl || envSupabaseUrl || cloudflareSupabaseUrl || '';
+  const supabaseKey = viteSupabaseKey || envSupabaseKey || cloudflareSupabaseKey || '';
+
+  if (!supabaseUrl || !supabaseKey) {
     const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
+      ...(!supabaseUrl ? ['SUPABASE_URL'] : []),
+      ...(!supabaseKey ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
     ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
+    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Make sure they are set in your environment settings.`;
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }
 
-  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  return createClient<Database>(supabaseUrl, supabaseKey, {
     auth: {
       storage: typeof window !== 'undefined' ? localStorage : undefined,
       persistSession: true,
@@ -37,4 +51,3 @@ export const supabase = new Proxy({} as ReturnType<typeof createSupabaseClient>,
     return Reflect.get(_supabase, prop, receiver);
   },
 });
-
