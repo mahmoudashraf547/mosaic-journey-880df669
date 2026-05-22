@@ -73,10 +73,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ملف الممارسة التدريسية - ريّان النبهاني" },
-      { name: "description", content: "ملف إلكتروني للممارسة التدريسية في تخصص التربية الفنية" },
-      { property: "og:title", content: "ملف الممارسة التدريسية" },
-      { property: "og:description", content: "Teaching Practicum Portfolio - Art Education" },
+      { title: "ملف الإنجاز - ريّان النبهاني" },
+      { name: "description", content: "ملف الإنجاز الإلكتروني في تخصص التربية الفنية - جامعة السلطان قابوس" },
+      { property: "og:title", content: "ملف الإنجاز" },
+      { property: "og:description", content: "Academic E-Portfolio - Art Education - Sultan Qaboos University" },
       { property: "og:type", content: "website" },
     ],
     links: [
