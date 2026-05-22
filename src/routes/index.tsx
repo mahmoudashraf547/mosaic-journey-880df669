@@ -11,6 +11,7 @@ import { ContactBlock } from "@/components/portfolio/ContactBlock";
 import { useContent, useList } from "@/lib/portfolio-store";
 import { useAuth } from "@/lib/auth";
 import { LoginButton } from "@/components/portfolio/LoginButton";
+import { InstitutionalHeader } from "@/components/portfolio/InstitutionalHeader";
 
 export const Route = createFileRoute("/")({ component: Index });
 
@@ -54,16 +55,16 @@ function TopNav({ active, setActive, tabs, removeCustomTab }: {
 }) {
   const { isAdmin } = useAuth();
   return (
-    <nav className="sticky top-0 z-50 glass-strong border-b border-white/40">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center gap-3">
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="p-2 rounded-xl gradient-brand text-white shadow-lg">
-            <Palette className="w-5 h-5" />
+    <nav className="sticky top-0 z-50 bg-white/70 backdrop-blur-2xl border-b border-violet-100/80 shadow-[0_4px_30px_-12px_rgba(99,102,241,0.18)]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="p-2 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-md ring-1 ring-white/40">
+            <Palette className="w-4 h-4" />
           </div>
-          <span className="hidden sm:block font-bold text-violet-900 text-sm">ملف الممارسة</span>
+          <span className="hidden sm:block font-bold text-violet-950 text-sm tracking-tight">ملف الإنجاز</span>
         </div>
-        <div className="flex-1 overflow-x-auto">
-          <div className="flex gap-1.5 min-w-max">
+        <div className="flex-1 overflow-x-auto scrollbar-thin">
+          <div className="flex gap-1 min-w-max">
             {tabs.map((t) => {
               const Icon = t.icon;
               const isActive = active === t.id;
@@ -73,8 +74,8 @@ function TopNav({ active, setActive, tabs, removeCustomTab }: {
                   onClick={() => setActive(t.id)}
                   className={`group relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap
                     ${isActive
-                      ? "gradient-brand text-white shadow-md"
-                      : "text-violet-700 hover:bg-white/60"}`}
+                      ? "bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-300/50"
+                      : "text-violet-800 hover:bg-violet-50"}`}
                 >
                   <Icon className="w-4 h-4" />
                   <span className="hidden md:inline">{t.label}</span>
@@ -125,13 +126,13 @@ function HomePage({ goNext }: { goNext: () => void }) {
         <div className="absolute bottom-0 right-0 w-56 h-56 rounded-full bg-gradient-to-br from-violet-200 to-pink-200 blur-3xl opacity-60" />
         <div className="relative space-y-4 animate-fade-up">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-xs font-semibold text-violet-700">
-            <Sparkles className="w-3.5 h-3.5" /> ملف إلكتروني للممارسة التدريسية
+            <Sparkles className="w-3.5 h-3.5" /> ملف الإنجاز الإلكتروني
           </div>
           <EditableText
             k="hero::title"
-            defaultValue="ملف الممارسة التدريسية"
+            defaultValue="ملف الإنجاز"
             as="h1"
-            className="text-4xl sm:text-6xl font-black gradient-text leading-tight"
+            className="text-4xl sm:text-6xl font-black gradient-text leading-tight tracking-tight"
           />
           <EditableText
             k="hero::subtitle"
@@ -368,7 +369,9 @@ function Index() {
     <div className="min-h-screen relative">
       <BackgroundBlobs />
       <Toaster position="top-center" richColors />
+      <InstitutionalHeader />
       <TopNav active={active} setActive={setActive} tabs={tabs} removeCustomTab={removeCustomTab} />
+
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <HiddenSectionsPanel />
@@ -417,7 +420,7 @@ function Index() {
         </div>
 
         <footer className="mt-16 text-center text-xs text-violet-700/60">
-          ملف الممارسة التدريسية · التربية الفنية · ريّان النبهاني
+          ملف الإنجاز · التربية الفنية · ريّان النبهاني
         </footer>
       </main>
     </div>
