@@ -26,76 +26,72 @@ export function InstitutionalHeader() {
   };
 
   return (
-    <header className="relative overflow-hidden border-b border-white/50 bg-gradient-to-l from-white/80 via-violet-50/70 to-indigo-50/70 backdrop-blur-xl">
+    <header className="relative overflow-hidden border-b border-white/60 bg-gradient-to-l from-white/85 via-violet-50/80 to-indigo-50/80 backdrop-blur-xl">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(167,139,250,0.18),transparent_60%)] pointer-events-none" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-5 sm:py-7 flex items-center gap-5 sm:gap-8 relative">
-        {/* Logo */}
-        <div className="shrink-0 relative group">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white shadow-lg ring-1 ring-violet-200/60 flex items-center justify-center overflow-hidden">
-            {logoUrl ? (
-              <img src={logoUrl} alt="شعار الجامعة" className="w-full h-full object-contain p-1.5" />
-            ) : (
-              <div className="flex flex-col items-center justify-center text-violet-400">
-                <GraduationCap className="w-8 h-8" />
-                <span className="text-[10px] mt-1 font-medium">شعار الجامعة</span>
+      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-300/60 to-transparent" />
+
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 py-6 sm:py-9 relative">
+        <div className="flex items-center gap-5 sm:gap-8">
+          {/* Logo */}
+          <div className="shrink-0 relative group">
+            <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl bg-white shadow-xl ring-1 ring-violet-200/70 flex items-center justify-center overflow-hidden">
+              {logoUrl ? (
+                <img src={logoUrl} alt="شعار الجامعة" className="w-full h-full object-contain p-2" />
+              ) : (
+                <div className="flex flex-col items-center justify-center text-violet-400">
+                  <GraduationCap className="w-9 h-9 sm:w-10 sm:h-10" />
+                  <span className="text-[10px] mt-1 font-medium">شعار الجامعة</span>
+                </div>
+              )}
+            </div>
+            {isAdmin && (
+              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                <button onClick={() => fileRef.current?.click()}
+                  className="p-1.5 rounded-lg bg-violet-600 text-white shadow-md hover:bg-violet-700" title="رفع شعار"><Upload className="w-3 h-3" /></button>
+                {logoUrl && (
+                  <button onClick={() => set("institution::logo", "")}
+                    className="p-1.5 rounded-lg bg-rose-500 text-white shadow-md hover:bg-rose-600" title="إزالة الشعار"><Trash2 className="w-3 h-3" /></button>
+                )}
+                <input ref={fileRef} type="file" accept="image/*" className="hidden"
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUpload(f); e.target.value = ""; }} />
               </div>
             )}
           </div>
-          {isAdmin && (
-            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex gap-1 opacity-0 group-hover:opacity-100 transition">
-              <button
-                onClick={() => fileRef.current?.click()}
-                className="p-1.5 rounded-lg bg-violet-600 text-white shadow-md hover:bg-violet-700"
-                title="رفع شعار"
-              ><Upload className="w-3 h-3" /></button>
-              {logoUrl && (
-                <button
-                  onClick={() => set("institution::logo", "")}
-                  className="p-1.5 rounded-lg bg-rose-500 text-white shadow-md hover:bg-rose-600"
-                  title="إزالة الشعار"
-                ><Trash2 className="w-3 h-3" /></button>
-              )}
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUpload(f); e.target.value = ""; }}
+
+          {/* Vertical accent rule */}
+          <div className="hidden sm:block w-px self-stretch bg-gradient-to-b from-transparent via-violet-300 to-transparent shrink-0" />
+
+          {/* Institution text — vertically stacked */}
+          <div className="flex-1 min-w-0 text-right flex flex-col gap-1.5 sm:gap-2 py-1">
+            <EditableText
+              k="institution::university"
+              defaultValue="جامعة السلطان قابوس"
+              as="h1"
+              className="text-xl sm:text-3xl font-black text-violet-950 tracking-tight leading-tight"
+            />
+            <EditableText
+              k="institution::college"
+              defaultValue="كلية التربية"
+              as="p"
+              className="text-base sm:text-xl font-bold text-violet-800 leading-snug"
+            />
+            <EditableText
+              k="institution::department"
+              defaultValue="قسم المناهج وطرق التدريس"
+              as="p"
+              className="text-sm sm:text-base font-medium text-violet-700/90 leading-snug"
+            />
+            <div className="flex items-center gap-2 mt-0.5">
+              <span className="inline-block w-6 sm:w-10 h-[2px] bg-gradient-to-l from-indigo-500 to-violet-400 rounded-full" />
+              <EditableText
+                k="institution::major"
+                defaultValue="التربية الفنية"
+                as="p"
+                className="text-sm sm:text-base font-bold text-indigo-700 tracking-wide"
               />
             </div>
-          )}
+          </div>
         </div>
-
-        {/* Institution text */}
-        <div className="flex-1 min-w-0 text-right space-y-0.5">
-          <EditableText
-            k="institution::university"
-            defaultValue="جامعة السلطان قابوس"
-            as="h1"
-            className="text-lg sm:text-2xl font-black text-violet-950 tracking-tight"
-          />
-          <EditableText
-            k="institution::college"
-            defaultValue="كلية التربية"
-            as="p"
-            className="text-sm sm:text-base font-semibold text-violet-800"
-          />
-          <EditableText
-            k="institution::department"
-            defaultValue="قسم المناهج وطرق التدريس"
-            as="p"
-            className="text-xs sm:text-sm text-violet-700/90"
-          />
-          <EditableText
-            k="institution::major"
-            defaultValue="التربية الفنية"
-            as="p"
-            className="text-xs sm:text-sm font-semibold text-indigo-700"
-          />
-        </div>
-
-        {/* Decorative accent */}
-        <div className="hidden sm:block w-1.5 h-20 rounded-full bg-gradient-to-b from-violet-400 via-indigo-400 to-purple-400 shrink-0" />
       </div>
     </header>
   );
