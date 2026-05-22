@@ -74,5 +74,11 @@ export function useList(listKey: string, defaults: { id: string; label: string }
     add: (label: string) => save([...items, { id: crypto.randomUUID(), label }]),
     rename: (id: string, label: string) => save(items.map((i) => (i.id === id ? { ...i, label } : i))),
     remove: (id: string) => save(items.filter((i) => i.id !== id)),
+    move: (from: number, to: number) => {
+      const next = [...items];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      save(next);
+    },
   };
 }

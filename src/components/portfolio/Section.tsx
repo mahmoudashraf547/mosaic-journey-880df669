@@ -4,6 +4,10 @@ import { EditableText } from "./EditableText";
 import { FileGallery } from "./FileGallery";
 import { useContent, useList } from "@/lib/portfolio-store";
 import { useAuth } from "@/lib/auth";
+import { EditWrapper } from "./EditWrapper";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 type Props = {
   sectionKey: string;
@@ -53,21 +57,6 @@ export function Section({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {isAdmin && onDelete && (
-            <span
-              onClick={(e) => { e.stopPropagation(); if (confirm("حذف هذا القسم؟")) onDelete(); }}
-              className="p-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-600"
-              role="button"
-            ><Trash2 className="w-4 h-4" /></span>
-          )}
-          {isAdmin && !onDelete && (
-            <span
-              onClick={(e) => { e.stopPropagation(); if (confirm("إخفاء هذا القسم؟ يمكنك الإظهار لاحقًا من لوحة الإعدادات.")) set(`${sectionKey}::hidden`, "1"); }}
-              className="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-500 text-xs"
-              role="button"
-              title="حذف"
-            ><Trash2 className="w-4 h-4" /></span>
-          )}
           <ChevronDown className={`w-5 h-5 text-violet-600 transition-transform ${open ? "rotate-180" : ""}`} />
         </div>
       </button>
@@ -96,19 +85,35 @@ export function DynamicSubList({
   addLabel: string;
   defaultItems?: { id: string; label: string }[];
 }) {
-  const { items, add, remove } = useList(listKey, defaultItems);
+  const { items, add, remove, move } = useList(listKey, defaultItems);
   const { isAdmin } = useAuth();
   const [draft, setDraft] = useState("");
+
+  const handleDragEnd = (event: any) => {
+    const { active, over } = event;
+    if (active.id !== over.id) {
+      const oldIndex = items.findIndex((i) => i.id === active.id);
+      const newIndex = items.findIndex((i) => i.id === over.id);
+      move(oldIndex, newIndex);
+    }
+  };
+
   return (
     <div className="space-y-3">
-      {items.map((it) => (
-        <Section
-          key={it.id}
-          sectionKey={`${itemPrefix}::${it.id}`}
-          defaultTitle={itemDefaultTitle(it.label)}
-          onDelete={() => remove(it.id)}
-        />
-      ))}
+      <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={items} strategy={verticalListSortingStrategy}>
+          {items.map((it) => (
+            <SortableItem key={it.id} id={it.id} onDelete={() => remove(it.id)}>
+              <Section
+                sectionKey={`${itemPrefix}::${it.id}`}
+                defaultTitle={itemDefaultTitle(it.label)}
+                onDelete={() => remove(it.id)}
+              />
+            </SortableItem>
+          ))}
+        </SortableContext>
+      </DndContext>
+
       {isAdmin && (
         <div className="flex gap-2">
           <input
@@ -123,6 +128,19 @@ export function DynamicSubList({
           ><Plus className="w-4 h-4" /> إضافة</button>
         </div>
       )}
+    </div>
+  );
+}
+
+function SortableItem({ id, children, onDelete }: { id: string; children: React.ReactNode; onDelete: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
+  const style = { transform: CSS.Transform.toString(transform), transition };
+
+  return (
+    <div ref={setNodeRef} style={style} {...attributes}>
+      <EditWrapper onDelete={onDelete} onDrag={listeners}>
+        {children}
+      </EditWrapper>
     </div>
   );
 }

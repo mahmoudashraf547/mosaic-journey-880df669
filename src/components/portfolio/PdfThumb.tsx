@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { FileType2, Loader2 } from "lucide-react";
 import { getPdfThumb } from "@/lib/pdf-thumb";
+import { PdfPreviewModal } from "./PdfPreviewModal";
 
-export function PdfThumb({ url, onPages }: { url: string; onPages?: (n: number) => void }) {
+export function PdfThumb({ url }: { url: string }) {
   const [thumb, setThumb] = useState<string | null>(null);
+  const [pages, setPages] = useState<number | null>(null);
   const [err, setErr] = useState(false);
 
   useEffect(() => {
@@ -14,10 +16,12 @@ export function PdfThumb({ url, onPages }: { url: string; onPages?: (n: number) 
       .then((r) => {
         if (!alive) return;
         setThumb(r.thumb);
-        onPages?.(r.pages);
+        setPages(r.pages);
       })
       .catch(() => alive && setErr(true));
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [url]);
 
   if (err) {
@@ -34,5 +38,17 @@ export function PdfThumb({ url, onPages }: { url: string; onPages?: (n: number) 
       </div>
     );
   }
-  return <img src={thumb} alt="PDF preview" className="w-full h-full object-cover" loading="lazy" />;
+  return (
+    <PdfPreviewModal url={url}>
+      <div className="relative w-full h-full group">
+        <img src={thumb} alt="PDF preview" className="w-full h-full object-cover" loading="lazy" />
+        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-all duration-300 flex flex-col items-center justify-center">
+          <div className="flex items-center space-x-2 bg-black/50 p-2 rounded-lg">
+            <FileType2 className="w-6 h-6 text-white" />
+            <span className="text-white font-bold">{pages} pages</span>
+          </div>
+        </div>
+      </div>
+    </PdfPreviewModal>
+  );
 }
